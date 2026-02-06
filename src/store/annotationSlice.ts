@@ -1,0 +1,49 @@
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { v4 as uuidv4 } from 'uuid';
+import type { Annotation, Point, Tool } from '../types/annotation';
+
+interface AnnotationState {
+  annotations: Annotation[];
+  activeTool: Tool;
+  selectedId: string | null;
+}
+
+const initialState: AnnotationState = {
+  annotations: [],
+  activeTool: 'SELECT',
+  selectedId: null,
+};
+
+export const annotationSlice = createSlice({
+  name: 'annotations',
+  initialState,
+  reducers: {
+    setTool: (state, action: PayloadAction<Tool>) => {
+      state.activeTool = action.payload;
+      state.selectedId = null; // Reset selezione al cambio tool
+    },
+    selectAnnotation: (state, action: PayloadAction<string | null>) => {
+      state.selectedId = action.payload;
+    },
+    addAnnotation: (state, action: PayloadAction<{ type: 'RECTANGLE' | 'CIRCLE'; points: Point[] }>) => {
+      state.annotations.push({
+        id: uuidv4(),
+        type: action.payload.type,
+        points: action.payload.points,
+        label: 'New Annotation',
+      });
+      state.activeTool = 'SELECT'; // Torna a selezione dopo il disegno
+    },
+    updateAnnotationLabel: (state, action: PayloadAction<{ id: string; label: string }>) => {
+      const ann = state.annotations.find(a => a.id === action.payload.id);
+      if (ann) ann.label = action.payload.label;
+    },
+    // Utile per il "Bonus" del caricamento sessione
+    loadSession: (state, action: PayloadAction<Annotation[]>) => {
+      state.annotations = action.payload;
+    }
+  },
+});
+
+export const { setTool, selectAnnotation, addAnnotation, updateAnnotationLabel, loadSession } = annotationSlice.actions;
+export default annotationSlice.reducer;

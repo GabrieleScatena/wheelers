@@ -61,7 +61,7 @@ export const AnnotationCanvas = () => {
       {/* Immagine di sfondo - Placeholder per ora */}
       <img
         src="https://picsum.photos/800/600"
-        alt="Annotate me"
+        alt="placeholder Img"
         className="max-w-full max-h-full shadow-lg pointer-events-none select-none"
         onLoad={(e) => {
           const img = e.currentTarget;
@@ -97,7 +97,7 @@ export const AnnotationCanvas = () => {
               />
             );
           }
-          // Ricordarsi di implementare il cerchio
+          // TODO: Implementare il cerchio
           return null;
         })}
       </svg>

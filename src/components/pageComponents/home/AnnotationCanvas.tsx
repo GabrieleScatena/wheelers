@@ -79,7 +79,7 @@ export const AnnotationCanvas = () => {
                     }
                   }}
                 />
-                <text
+                {/* <text
                   x={x + w / 2}
                   y={y + h / 2}
                   dominantBaseline="middle"
@@ -89,7 +89,7 @@ export const AnnotationCanvas = () => {
                   className="pointer-events-none select-none"
                 >
                   {truncateLabel(ann.label)}
-                </text>
+                </text> */}
               </g>
             );
           } else if (ann.type === "CIRCLE") {
@@ -123,7 +123,7 @@ export const AnnotationCanvas = () => {
                     }
                   }}
                 />
-                <text
+                {/* <text
                   x={cx}
                   y={cy}
                   dominantBaseline="middle"
@@ -133,7 +133,7 @@ export const AnnotationCanvas = () => {
                   className="pointer-events-none select-none"
                 >
                   {truncateLabel(ann.label)}
-                </text>
+                </text> */}
               </g>
             );
           }

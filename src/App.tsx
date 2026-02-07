@@ -23,7 +23,7 @@ function App() {
       <main className="flex-1 flex flex-col relative">
         <header className="p-4 border-b bg-white z-10">
           <h1 className="px-2 text-xl font-bold text-gray-800">
-            Wheelers Annotator
+            Wheelers Studios
           </h1>
         </header>
 

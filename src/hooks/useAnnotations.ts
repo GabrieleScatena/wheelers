@@ -1,8 +1,13 @@
 import { useRef, useState } from "react";
-import type { Point } from "../types/annotation";
+import type { Annotation, Point } from "../interfaces/annotation";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../store";
-import { addAnnotation, selectAnnotation } from "../store/annotationSlice";
+import {
+  addAnnotation,
+  selectAnnotation,
+  deleteAnnotation,
+  updateAnnotationLabel,
+} from "../store/annotationSlice";
 
 const useAnnotations = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -16,6 +21,12 @@ const useAnnotations = () => {
     points: Point[];
   } | null>(null);
   const [annotationLabel, setAnnotationLabel] = useState("");
+  const [hoveredAnnotationId, setHoveredAnnotationId] = useState<string | null>(
+    null,
+  );
+  const [editingAnnotationId, setEditingAnnotationId] = useState<string | null>(
+    null,
+  );
 
   const { activeTool, annotations, selectedId } = useSelector(
     (state: RootState) => state.annotations,
@@ -29,6 +40,29 @@ const useAnnotations = () => {
       x: (e.clientX - rect.left) / rect.width,
       y: (e.clientY - rect.top) / rect.height,
     };
+  };
+
+  const getAnnotationBoundingBox = (ann: Annotation) => {
+    if (ann.type === "RECTANGLE") {
+      const x1 = ann.points[0].x;
+      const y1 = ann.points[0].y;
+      const x2 = ann.points[1].x;
+      const y2 = ann.points[1].y;
+      const x = Math.min(x1, x2);
+      const y = Math.min(y1, y2);
+      const width = Math.abs(x1 - x2);
+      const height = Math.abs(y1 - y2);
+      return { x, y, width, height };
+    } else if (ann.type === "CIRCLE") {
+      const cx = ann.points[0].x;
+      const cy = ann.points[0].y;
+      const r = Math.sqrt(
+        Math.pow(ann.points[1].x - ann.points[0].x, 2) +
+          Math.pow(ann.points[1].y - ann.points[0].y, 2),
+      );
+      return { x: cx - r, y: cy - r, width: 2 * r, height: 2 * r };
+    }
+    return { x: 0, y: 0, width: 0, height: 0 }; // Should not happen
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -86,20 +120,55 @@ const useAnnotations = () => {
   };
 
   const handleAddAnnotationWithLabel = () => {
-    if (newAnnotationData && annotationLabel.trim() !== "") {
+    if (annotationLabel.trim() === "") return;
+
+    if (editingAnnotationId) {
+      // Editing existing annotation
+      dispatch(
+        updateAnnotationLabel({
+          id: editingAnnotationId,
+          label: annotationLabel.trim(),
+        }),
+      );
+    } else if (newAnnotationData) {
+      // Adding new annotation
       dispatch(
         addAnnotation({ ...newAnnotationData, label: annotationLabel.trim() }),
       );
-      setAnnotationLabel("");
-      setNewAnnotationData(null);
-      setShowLabelInput(false);
     }
+    setAnnotationLabel("");
+    setNewAnnotationData(null);
+    setShowLabelInput(false);
+    setEditingAnnotationId(null);
   };
 
   const handleCancelLabelInput = () => {
     setAnnotationLabel("");
     setNewAnnotationData(null);
     setShowLabelInput(false);
+    setEditingAnnotationId(null);
+  };
+
+  const handleDeleteAnnotation = () => {
+    if (editingAnnotationId) {
+      dispatch(deleteAnnotation(editingAnnotationId));
+      setAnnotationLabel("");
+      setNewAnnotationData(null);
+      setShowLabelInput(false);
+      setEditingAnnotationId(null);
+    }
+  };
+
+  const handleMouseEnterAnnotation = (id: string) => {
+    if (activeTool === "SELECT") {
+      setHoveredAnnotationId(id);
+    }
+  };
+
+  const handleMouseLeaveAnnotation = () => {
+    if (activeTool === "SELECT") {
+      setHoveredAnnotationId(null);
+    }
   };
 
   return {
@@ -112,6 +181,8 @@ const useAnnotations = () => {
       activeTool,
       showLabelInput,
       annotationLabel,
+      hoveredAnnotationId,
+      editingAnnotationId,
     },
     actions: {
       getNormalizedCoords,
@@ -120,12 +191,18 @@ const useAnnotations = () => {
       handleMouseMove,
       handleAddAnnotationWithLabel,
       handleCancelLabelInput,
+      handleDeleteAnnotation,
+      handleMouseEnterAnnotation,
+      handleMouseLeaveAnnotation,
+      getAnnotationBoundingBox,
       dispatch,
-      selectAnnotation
+      selectAnnotation,
     },
     setState: {
       setImageSize,
+      setShowLabelInput,
       setAnnotationLabel,
+      setEditingAnnotationId,
     },
   };
 };

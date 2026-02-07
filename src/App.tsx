@@ -1,5 +1,5 @@
-import { Toolbar } from "./components/Toolbar";
-import { AnnotationCanvas } from "./components/AnnotationCanvas";
+import { Toolbar } from "./components/pageComponents/home/Toolbar";
+import { AnnotationCanvas } from "./components/pageComponents/home/AnnotationCanvas";
 
 function App() {
   return (

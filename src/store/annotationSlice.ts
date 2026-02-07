@@ -1,6 +1,6 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { v4 as uuidv4 } from 'uuid';
-import type { Annotation, Point, Tool } from '../types/annotation';
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { v4 as uuidv4 } from "uuid";
+import type { Annotation, Point, Tool } from "../interfaces/annotation";
 
 interface AnnotationState {
   annotations: Annotation[];
@@ -10,12 +10,12 @@ interface AnnotationState {
 
 const initialState: AnnotationState = {
   annotations: [],
-  activeTool: 'SELECT',
+  activeTool: "SELECT",
   selectedId: null,
 };
 
 export const annotationSlice = createSlice({
-  name: 'annotations',
+  name: "annotations",
   initialState,
   reducers: {
     setTool: (state, action: PayloadAction<Tool>) => {
@@ -25,25 +25,50 @@ export const annotationSlice = createSlice({
     selectAnnotation: (state, action: PayloadAction<string | null>) => {
       state.selectedId = action.payload;
     },
-    addAnnotation: (state, action: PayloadAction<{ type: 'RECTANGLE' | 'CIRCLE'; points: Point[]; label: string }>) => {
+    addAnnotation: (
+      state,
+      action: PayloadAction<{
+        type: "RECTANGLE" | "CIRCLE";
+        points: Point[];
+        label: string;
+      }>,
+    ) => {
       state.annotations.push({
         id: uuidv4(),
         type: action.payload.type,
         points: action.payload.points,
         label: action.payload.label,
       });
-      state.activeTool = 'SELECT'; // Torna a selezione dopo il disegno
+      state.activeTool = "SELECT"; // Torna a selezione dopo il disegno
     },
-    updateAnnotationLabel: (state, action: PayloadAction<{ id: string; label: string }>) => {
-      const ann = state.annotations.find(a => a.id === action.payload.id);
+    updateAnnotationLabel: (
+      state,
+      action: PayloadAction<{ id: string; label: string }>,
+    ) => {
+      const ann = state.annotations.find((a) => a.id === action.payload.id);
       if (ann) ann.label = action.payload.label;
+    },
+    deleteAnnotation: (state, action: PayloadAction<string>) => {
+      state.annotations = state.annotations.filter(
+        (ann) => ann.id !== action.payload,
+      );
+      if (state.selectedId === action.payload) {
+        state.selectedId = null;
+      }
     },
     // Utile per il "Bonus" del caricamento sessione
     loadSession: (state, action: PayloadAction<Annotation[]>) => {
       state.annotations = action.payload;
-    }
+    },
   },
 });
 
-export const { setTool, selectAnnotation, addAnnotation, updateAnnotationLabel, loadSession } = annotationSlice.actions;
+export const {
+  setTool,
+  selectAnnotation,
+  addAnnotation,
+  updateAnnotationLabel,
+  deleteAnnotation,
+  loadSession,
+} = annotationSlice.actions;
 export default annotationSlice.reducer;

@@ -1,7 +1,17 @@
-import useAnnotations from "../hooks/useAnnotations";
+import useAnnotations from "../../../hooks/useAnnotations";
+import Note from "../../UI/Note/Note";
+
+const MAX_LABEL_LENGTH = 5;
 
 export const AnnotationCanvas = () => {
   const { state, actions, setState } = useAnnotations();
+
+  const truncateLabel = (label: string): string => {
+    if (label.length > MAX_LABEL_LENGTH) {
+      return label.substring(0, MAX_LABEL_LENGTH) + "...";
+    }
+    return label;
+  };
 
   return (
     <div
@@ -32,6 +42,13 @@ export const AnnotationCanvas = () => {
         preserveAspectRatio="none"
       >
         {state.annotations.map((ann) => {
+          const isHovered =
+            state.activeTool === "SELECT" &&
+            state.hoveredAnnotationId === ann.id;
+          const strokeColor = ann.type === "RECTANGLE" ? "#2563eb" : "#eb2563";
+          const hoverStrokeColor =
+            ann.type === "RECTANGLE" ? "#1d4ed8" : "#c21e56";
+
           if (ann.type === "RECTANGLE") {
             const x = Math.min(ann.points[0].x, ann.points[1].x);
             const y = Math.min(ann.points[0].y, ann.points[1].y);
@@ -39,17 +56,28 @@ export const AnnotationCanvas = () => {
             const h = Math.abs(ann.points[1].y - ann.points[0].y);
 
             return (
-              <g key={ann.id}>
+              <g
+                key={ann.id}
+                onMouseEnter={() => actions.handleMouseEnterAnnotation(ann.id)}
+                onMouseLeave={actions.handleMouseLeaveAnnotation}
+              >
                 <rect
                   x={x}
                   y={y}
                   width={w}
                   height={h}
                   fill="rgba(59, 130, 246, 0.3)"
-                  stroke="#2563eb"
+                  stroke={isHovered ? hoverStrokeColor : strokeColor}
                   strokeWidth="0.005"
                   className="pointer-events-auto cursor-pointer"
-                  onClick={() => actions.dispatch(actions.selectAnnotation(ann.id))}
+                  onClick={() => {
+                    actions.dispatch(actions.selectAnnotation(ann.id));
+                    if (state.activeTool === "SELECT") {
+                      setState.setEditingAnnotationId(ann.id);
+                      setState.setAnnotationLabel(ann.label); // Pre-fill label for editing
+                      setState.setShowLabelInput(true); // Show modal for editing
+                    }
+                  }}
                 />
                 <text
                   x={x + w / 2}
@@ -60,7 +88,7 @@ export const AnnotationCanvas = () => {
                   fill="black"
                   className="pointer-events-none select-none"
                 >
-                  {ann.label}
+                  {truncateLabel(ann.label)}
                 </text>
               </g>
             );
@@ -73,16 +101,27 @@ export const AnnotationCanvas = () => {
             );
 
             return (
-              <g key={ann.id}>
+              <g
+                key={ann.id}
+                onMouseEnter={() => actions.handleMouseEnterAnnotation(ann.id)}
+                onMouseLeave={actions.handleMouseLeaveAnnotation}
+              >
                 <circle
                   cx={cx}
                   cy={cy}
                   r={r}
                   fill="rgba(246, 59, 130, 0.3)"
-                  stroke="#eb2563"
+                  stroke={isHovered ? hoverStrokeColor : strokeColor}
                   strokeWidth="0.005"
                   className="pointer-events-auto cursor-pointer"
-                  onClick={() => actions.dispatch(actions.selectAnnotation(ann.id))}
+                  onClick={() => {
+                    actions.dispatch(actions.selectAnnotation(ann.id));
+                    if (state.activeTool === "SELECT") {
+                      setState.setEditingAnnotationId(ann.id);
+                      setState.setAnnotationLabel(ann.label);
+                      setState.setShowLabelInput(true);
+                    }
+                  }}
                 />
                 <text
                   x={cx}
@@ -93,7 +132,7 @@ export const AnnotationCanvas = () => {
                   fill="black"
                   className="pointer-events-none select-none"
                 >
-                  {ann.label}
+                  {truncateLabel(ann.label)}
                 </text>
               </g>
             );
@@ -133,32 +172,7 @@ export const AnnotationCanvas = () => {
       </svg>
 
       {state.showLabelInput && (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 rounded-lg shadow-xl z-10">
-          <input
-            type="text"
-            className="border p-2 rounded mr-2"
-            placeholder="Enter label"
-            value={state.annotationLabel}
-            onChange={(e) => setState.setAnnotationLabel(e.target.value)}
-            onKeyPress={(e) => {
-              if (e.key === "Enter") {
-                actions.handleAddAnnotationWithLabel();
-              }
-            }}
-          />
-          <button
-            className="bg-blue-500 text-white px-4 py-2 rounded"
-            onClick={actions.handleAddAnnotationWithLabel}
-          >
-            Add
-          </button>
-          <button
-            className="bg-red-500 text-white px-4 py-2 rounded ml-2"
-            onClick={actions.handleCancelLabelInput}
-          >
-            Cancel
-          </button>
-        </div>
+        <Note state={state} setState={setState} actions={actions} />
       )}
     </div>
   );

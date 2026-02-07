@@ -1,13 +1,14 @@
 import { MousePointer2, Square, Circle } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
-import { setTool } from "../store/annotationSlice";
-import type { RootState } from "../store";
-import type { Tool } from "../types/annotation";
+import { setTool } from "../../../store/annotationSlice";
+import type { RootState } from "../../../store";
+import type { Tool } from "../../../interfaces/annotation";
 
 export const Toolbar = () => {
   const activeTool = useSelector(
     (state: RootState) => state.annotations.activeTool,
   );
+
   const dispatch = useDispatch();
 
   const tools: { id: Tool; icon: any; label: string }[] = [

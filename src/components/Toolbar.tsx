@@ -22,7 +22,7 @@ export const Toolbar = () => {
         <button
           key={tool.id}
           onClick={() => dispatch(setTool(tool.id))}
-          className={`p-2 cursor-pointer border border-gray-300 rounded-lg ${
+          className={`flex justify-center p-2 cursor-pointer border border-gray-300 rounded-lg ${
             activeTool === tool.id
               ? "bg-blue-500 text-white"
               : "bg-white text-black"

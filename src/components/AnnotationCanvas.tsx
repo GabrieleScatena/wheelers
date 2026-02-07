@@ -1,86 +1,15 @@
-import React, { useRef, useState, useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { addAnnotation, selectAnnotation } from "../store/annotationSlice";
-import type { Point } from "../types/annotation";
-import type { RootState } from "../store";
+import useAnnotations from "../hooks/useAnnotations";
 
 export const AnnotationCanvas = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [startPoint, setStartPoint] = useState<Point | null>(null);
-  const [currentPoint, setCurrentPoint] = useState<Point | null>(null);
-
-  const { activeTool, annotations, selectedId } = useSelector(
-    (state: RootState) => state.annotations,
-  );
-  const dispatch = useDispatch();
-
-  // Calcola le coordinate normalizzate dal click del mouse
-  const getNormalizedCoords = (e: React.MouseEvent | MouseEvent): Point => {
-    if (!containerRef.current) return { x: 0, y: 0 };
-    const rect = containerRef.current.getBoundingClientRect();
-    return {
-      x: (e.clientX - rect.left) / rect.width,
-      y: (e.clientY - rect.top) / rect.height,
-    };
-  };
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (activeTool === "SELECT") return;
-
-    setIsDrawing(true);
-    setStartPoint(getNormalizedCoords(e));
-    setCurrentPoint(getNormalizedCoords(e)); // Initialize currentPoint on mouse down
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDrawing || !startPoint) return;
-    setCurrentPoint(getNormalizedCoords(e));
-  };
-
-  const handleMouseUp = (e: React.MouseEvent) => {
-    if (!isDrawing || !startPoint) return;
-
-    const endPoint = getNormalizedCoords(e);
-
-    if (activeTool === "RECTANGLE") {
-      if (Math.abs(startPoint.x - endPoint.x) > 0.01) {
-        dispatch(
-          addAnnotation({
-            type: "RECTANGLE",
-            points: [startPoint, endPoint],
-          }),
-        );
-      }
-    } else if (activeTool === "CIRCLE") {
-      const radius = Math.sqrt(
-        Math.pow(endPoint.x - startPoint.x, 2) +
-          Math.pow(endPoint.y - startPoint.y, 2),
-      );
-      // Check for a minimum radius
-      if (radius > 0.01) {
-        dispatch(
-          addAnnotation({
-            type: "CIRCLE",
-            points: [startPoint, endPoint], // startPoint is center, endPoint defines radius
-          }),
-        );
-      }
-    }
-
-    setIsDrawing(false);
-    setStartPoint(null);
-    setCurrentPoint(null); // Reset currentPoint on mouse up
-  };
+  const { state, actions, setState } = useAnnotations();
 
   return (
     <div
-      ref={containerRef}
+      ref={state.containerRef}
       className="relative flex-1 bg-gray-200 overflow-hidden flex items-center justify-center cursor-crosshair"
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onMouseMove={handleMouseMove}
+      onMouseDown={actions.handleMouseDown}
+      onMouseUp={actions.handleMouseUp}
+      onMouseMove={actions.handleMouseMove}
     >
       {/* Placeholder img */}
       <img
@@ -89,7 +18,10 @@ export const AnnotationCanvas = () => {
         className="max-w-full max-h-full shadow-lg pointer-events-none select-none"
         onLoad={(e) => {
           const img = e.currentTarget;
-          setImageSize({ width: img.clientWidth, height: img.clientHeight });
+          setState.setImageSize({
+            width: img.clientWidth,
+            height: img.clientHeight,
+          });
         }}
       />
 
@@ -99,7 +31,7 @@ export const AnnotationCanvas = () => {
         viewBox="0 0 1 1"
         preserveAspectRatio="none"
       >
-        {annotations.map((ann) => {
+        {state.annotations.map((ann) => {
           if (ann.type === "RECTANGLE") {
             const x = Math.min(ann.points[0].x, ann.points[1].x);
             const y = Math.min(ann.points[0].y, ann.points[1].y);
@@ -107,21 +39,32 @@ export const AnnotationCanvas = () => {
             const h = Math.abs(ann.points[1].y - ann.points[0].y);
 
             return (
-              <rect
-                key={ann.id}
-                x={x}
-                y={y}
-                width={w}
-                height={h}
-                fill="rgba(59, 130, 246, 0.3)"
-                stroke="#2563eb"
-                strokeWidth="0.005"
-                className="pointer-events-auto cursor-pointer"
-                onClick={() => dispatch(selectAnnotation(ann.id))}
-              />
+              <g key={ann.id}>
+                <rect
+                  x={x}
+                  y={y}
+                  width={w}
+                  height={h}
+                  fill="rgba(59, 130, 246, 0.3)"
+                  stroke="#2563eb"
+                  strokeWidth="0.005"
+                  className="pointer-events-auto cursor-pointer"
+                  onClick={() => actions.dispatch(actions.selectAnnotation(ann.id))}
+                />
+                <text
+                  x={x + w / 2}
+                  y={y + h / 2}
+                  dominantBaseline="middle"
+                  textAnchor="middle"
+                  fontSize="0.03"
+                  fill="black"
+                  className="pointer-events-none select-none"
+                >
+                  {ann.label}
+                </text>
+              </g>
             );
-          }
-          else if (ann.type === "CIRCLE") {
+          } else if (ann.type === "CIRCLE") {
             const cx = ann.points[0].x;
             const cy = ann.points[0].y;
             const r = Math.sqrt(
@@ -130,43 +73,55 @@ export const AnnotationCanvas = () => {
             );
 
             return (
-              <circle
-                key={ann.id}
-                cx={cx}
-                cy={cy}
-                r={r}
-                fill="rgba(246, 59, 130, 0.3)"
-                stroke="#eb2563"
-                strokeWidth="0.005"
-                className="pointer-events-auto cursor-pointer"
-                onClick={() => dispatch(selectAnnotation(ann.id))}
-              />
+              <g key={ann.id}>
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={r}
+                  fill="rgba(246, 59, 130, 0.3)"
+                  stroke="#eb2563"
+                  strokeWidth="0.005"
+                  className="pointer-events-auto cursor-pointer"
+                  onClick={() => actions.dispatch(actions.selectAnnotation(ann.id))}
+                />
+                <text
+                  x={cx}
+                  y={cy}
+                  dominantBaseline="middle"
+                  textAnchor="middle"
+                  fontSize="0.03"
+                  fill="black"
+                  className="pointer-events-none select-none"
+                >
+                  {ann.label}
+                </text>
+              </g>
             );
           }
         })}
 
         {/* Temporary drawing preview */}
-        {isDrawing && startPoint && currentPoint && (
+        {state.isDrawing && state.startPoint && state.currentPoint && (
           <>
-            {activeTool === "RECTANGLE" && (
+            {state.activeTool === "RECTANGLE" && (
               <rect
-                x={Math.min(startPoint.x, currentPoint.x)}
-                y={Math.min(startPoint.y, currentPoint.y)}
-                width={Math.abs(currentPoint.x - startPoint.x)}
-                height={Math.abs(currentPoint.y - startPoint.y)}
-                fill="rgba(59, 130, 246, 0.1)" 
+                x={Math.min(state.startPoint.x, state.currentPoint.x)}
+                y={Math.min(state.startPoint.y, state.currentPoint.y)}
+                width={Math.abs(state.currentPoint.x - state.startPoint.x)}
+                height={Math.abs(state.currentPoint.y - state.startPoint.y)}
+                fill="rgba(59, 130, 246, 0.1)"
                 stroke="#2563eb"
-                strokeDasharray="0.01 0.005" 
+                strokeDasharray="0.01 0.005"
                 strokeWidth="0.003"
               />
             )}
-            {activeTool === "CIRCLE" && (
+            {state.activeTool === "CIRCLE" && (
               <circle
-                cx={startPoint.x}
-                cy={startPoint.y}
+                cx={state.startPoint.x}
+                cy={state.startPoint.y}
                 r={Math.sqrt(
-                  Math.pow(currentPoint.x - startPoint.x, 2) +
-                    Math.pow(currentPoint.y - startPoint.y, 2),
+                  Math.pow(state.currentPoint.x - state.startPoint.x, 2) +
+                    Math.pow(state.currentPoint.y - state.startPoint.y, 2),
                 )}
                 fill="rgba(246, 59, 130, 0.1)"
                 strokeDasharray="0.01 0.005"
@@ -176,6 +131,35 @@ export const AnnotationCanvas = () => {
           </>
         )}
       </svg>
+
+      {state.showLabelInput && (
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 rounded-lg shadow-xl z-10">
+          <input
+            type="text"
+            className="border p-2 rounded mr-2"
+            placeholder="Enter label"
+            value={state.annotationLabel}
+            onChange={(e) => setState.setAnnotationLabel(e.target.value)}
+            onKeyPress={(e) => {
+              if (e.key === "Enter") {
+                actions.handleAddAnnotationWithLabel();
+              }
+            }}
+          />
+          <button
+            className="bg-blue-500 text-white px-4 py-2 rounded"
+            onClick={actions.handleAddAnnotationWithLabel}
+          >
+            Add
+          </button>
+          <button
+            className="bg-red-500 text-white px-4 py-2 rounded ml-2"
+            onClick={actions.handleCancelLabelInput}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
     </div>
   );
 };

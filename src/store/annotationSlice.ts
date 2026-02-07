@@ -25,12 +25,12 @@ export const annotationSlice = createSlice({
     selectAnnotation: (state, action: PayloadAction<string | null>) => {
       state.selectedId = action.payload;
     },
-    addAnnotation: (state, action: PayloadAction<{ type: 'RECTANGLE' | 'CIRCLE'; points: Point[] }>) => {
+    addAnnotation: (state, action: PayloadAction<{ type: 'RECTANGLE' | 'CIRCLE'; points: Point[]; label: string }>) => {
       state.annotations.push({
         id: uuidv4(),
         type: action.payload.type,
         points: action.payload.points,
-        label: 'New Annotation',
+        label: action.payload.label,
       });
       state.activeTool = 'SELECT'; // Torna a selezione dopo il disegno
     },

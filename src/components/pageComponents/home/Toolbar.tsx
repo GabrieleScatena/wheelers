@@ -1,16 +1,18 @@
-import { MousePointer2, Square, Circle } from "lucide-react";
-import { useSelector, useDispatch } from "react-redux";
-import { setTool } from "../../../store/annotationSlice";
-import type { RootState } from "../../../store";
+import { MousePointer2, Square, Circle, Trash2 } from "lucide-react";
 import type { Tool } from "../../../interfaces/annotation";
+import ToolbarButton from "../../UI/ToolbarButton/ToolbarButton";
 
-export const Toolbar = () => {
-  const activeTool = useSelector(
-    (state: RootState) => state.annotations.activeTool,
-  );
+interface ToolbarProps {
+  activeTool: Tool;
+  onToolChange: (tool: Tool) => void;
+  onClearSession: () => void;
+}
 
-  const dispatch = useDispatch();
-
+export const Toolbar: React.FC<ToolbarProps> = ({
+  activeTool,
+  onToolChange,
+  onClearSession,
+}) => {
   const tools: { id: Tool; icon: any; label: string }[] = [
     { id: "SELECT", icon: MousePointer2, label: "Selection" },
     { id: "RECTANGLE", icon: Square, label: "Rectangle" },
@@ -18,20 +20,26 @@ export const Toolbar = () => {
   ];
 
   return (
-    <aside className="w-20 border-l border-gray-300 p-2 flex flex-col gap-4">
-      {tools.map((tool) => (
-        <button
-          key={tool.id}
-          onClick={() => dispatch(setTool(tool.id))}
-          className={`flex justify-center p-2 cursor-pointer border border-gray-300 rounded-lg ${
-            activeTool === tool.id
-              ? "bg-blue-500 text-white"
-              : "bg-white text-black"
-          }`}
-        >
-          <tool.icon size={24} />
-        </button>
-      ))}
+    <aside className="w-20 border-l border-gray-300 p-2 flex flex-col justify-between">
+      <div className="flex flex-col gap-4">
+        {tools.map((tool) => (
+          <ToolbarButton
+            key={tool.id}
+            icon={tool.icon}
+            label={tool.label}
+            isActive={activeTool === tool.id}
+            onClick={() => onToolChange(tool.id)}
+          />
+        ))}
+      </div>
+      <div className="flex flex-col ">
+        <ToolbarButton
+          icon={Trash2}
+          label="Clear Session"
+          onClick={onClearSession}
+          isDanger={true}
+        />
+      </div>
     </aside>
   );
 };

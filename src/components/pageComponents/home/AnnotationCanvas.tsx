@@ -16,7 +16,7 @@ export const AnnotationCanvas = () => {
   return (
     <div
       ref={state.containerRef}
-      className="relative flex-1 bg-gray-200 overflow-hidden flex items-center justify-center cursor-crosshair"
+      className={`relative flex-1 bg-gray-200 overflow-hidden flex items-center justify-center cursor-crosshair ${state.activeTool === "SELECT" ? "cursor-pointer" : "cursor-crosshair"} `}
       onMouseDown={actions.handleMouseDown}
       onMouseUp={actions.handleMouseUp}
       onMouseMove={actions.handleMouseMove}

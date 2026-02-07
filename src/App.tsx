@@ -1,7 +1,22 @@
+import { useSelector, useDispatch } from "react-redux";
 import { Toolbar } from "./components/pageComponents/home/Toolbar";
 import { AnnotationCanvas } from "./components/pageComponents/home/AnnotationCanvas";
+import type { RootState } from "./store";
+import { setTool } from "./store/annotationSlice";
+import useAnnotations from "./hooks/useAnnotations";
+import type { Tool } from "./interfaces/annotation";
 
 function App() {
+  const activeTool = useSelector(
+    (state: RootState) => state.annotations.activeTool,
+  );
+  const dispatch = useDispatch();
+  const { actions } = useAnnotations(); // Get actions from the hook
+
+  const handleToolChange = (tool: Tool) => {
+    dispatch(setTool(tool));
+  };
+
   return (
     <div className="flex h-screen w-screen bg-white overflow-hidden">
       {/* Area Principale del Canvas */}
@@ -16,7 +31,11 @@ function App() {
       </main>
 
       {/* Area Toolbar a destra */}
-      <Toolbar />
+      <Toolbar
+        activeTool={activeTool}
+        onToolChange={handleToolChange}
+        onClearSession={actions.handleClearSession}
+      />
     </div>
   );
 }

@@ -60,6 +60,12 @@ export const annotationSlice = createSlice({
     loadSession: (state, action: PayloadAction<Annotation[]>) => {
       state.annotations = action.payload;
     },
+    updateAnnotation: (state, action: PayloadAction<Partial<Annotation> & { id: string }>) => {
+      const index = state.annotations.findIndex(ann => ann.id === action.payload.id);
+      if (index !== -1) {
+        state.annotations[index] = { ...state.annotations[index], ...action.payload };
+      }
+    },
   },
 });
 
@@ -70,5 +76,6 @@ export const {
   updateAnnotationLabel,
   deleteAnnotation,
   loadSession,
+  updateAnnotation,
 } = annotationSlice.actions;
 export default annotationSlice.reducer;

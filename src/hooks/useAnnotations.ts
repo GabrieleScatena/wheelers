@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import type { Annotation, Point } from "../interfaces/annotation";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../store";
@@ -7,7 +7,10 @@ import {
   selectAnnotation,
   deleteAnnotation,
   updateAnnotationLabel,
+  loadSession,
 } from "../store/annotationSlice";
+
+const ANNOTATIONS_STORAGE_KEY = "wheelers-session";
 
 const useAnnotations = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -33,6 +36,30 @@ const useAnnotations = () => {
   );
   const dispatch = useDispatch();
 
+  // Load annotations from localStorage on initial render
+  useEffect(() => {
+    try {
+      const savedAnnotations = localStorage.getItem(ANNOTATIONS_STORAGE_KEY);
+      if (savedAnnotations) {
+        const parsedAnnotations = JSON.parse(savedAnnotations);
+        dispatch(loadSession(parsedAnnotations));
+      }
+    } catch (error) {
+      console.error("Failed to load annotations from local storage:", error);
+    }
+  }, [dispatch]);
+
+  // Save annotations to localStorage whenever they change, don't save the initial empty state on first render
+  useEffect(() => {
+    try {
+      if (annotations.length > 0) {
+        localStorage.setItem(ANNOTATIONS_STORAGE_KEY, JSON.stringify(annotations));
+      }
+    } catch (error) {
+      console.error("Failed to save annotations to local storage:", error);
+    }
+  }, [annotations]);
+  
   const getNormalizedCoords = (e: React.MouseEvent | MouseEvent): Point => {
     if (!containerRef.current) return { x: 0, y: 0 };
     const rect = containerRef.current.getBoundingClientRect();
@@ -171,6 +198,11 @@ const useAnnotations = () => {
     }
   };
 
+  const handleClearSession = () => {
+    localStorage.removeItem(ANNOTATIONS_STORAGE_KEY);
+    dispatch(loadSession([]));
+  };
+
   return {
     state: {
       containerRef,
@@ -195,6 +227,7 @@ const useAnnotations = () => {
       handleMouseEnterAnnotation,
       handleMouseLeaveAnnotation,
       getAnnotationBoundingBox,
+      handleClearSession,
       dispatch,
       selectAnnotation,
     },

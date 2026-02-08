@@ -10,6 +10,7 @@ import {
 import { Tool } from "../../../interfaces/annotation";
 import ToolbarButton from "../../UI/ToolbarButton/ToolbarButton";
 import type { ForwardRefExoticComponent, RefAttributes } from "react";
+import { useState } from "react";
 
 interface ToolbarProps {
   activeTool: Tool;
@@ -24,6 +25,25 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToolChange,
   onClearSession,
 }) => {
+  const [isSaving, setIsSaving] = useState(false);
+  const [isClearing, setIsClearing] = useState(false);
+
+  const handleSaveSession = () => {
+    setIsSaving(true);
+    onSaveSession();
+    setTimeout(() => {
+      setIsSaving(false);
+    }, 2000); 
+  };
+
+  const handleClearSession = () => {
+    setIsClearing(true);
+    onClearSession();
+    setTimeout(() => {
+      setIsClearing(false);
+    }, 2000); 
+  };
+
   const tools: {
     id: Tool;
     icon: ForwardRefExoticComponent<
@@ -54,14 +74,16 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       <div className="flex flex-col gap-y-3 ">
         <ToolbarButton
           icon={Save}
-          label="Save Session"
-          onClick={onSaveSession}
+          label={isSaving ? "Saving..." : "Save Session"}
+          onClick={handleSaveSession}
+          isDisabled={isSaving}
           dataCy="save-session-button"
         />
         <ToolbarButton
           icon={Trash2}
-          label="Clear Session"
-          onClick={onClearSession}
+          label={isClearing ? "Clearing..." : "Clear Session"}
+          onClick={handleClearSession}
+          isDisabled={isClearing}
           isDanger={true}
           dataCy="clear-session-button"
         />

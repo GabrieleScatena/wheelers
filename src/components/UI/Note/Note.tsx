@@ -12,10 +12,17 @@ interface ComponentModel {
 
 const Note = ({ state, setState, actions }: ComponentModel) => {
   return (
-    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 rounded-lg shadow-xl z-10 flex flex-col gap-y-3">
+    <div
+      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 rounded-lg shadow-xl z-50 flex flex-col gap-y-3 cursor-default"
+      onMouseDown={(e) => e.stopPropagation()}
+    >
       <textarea
-        className="border p-2 rounded flex-grow resize-y" // Allow vertical native resize
-        placeholder={state.editingAnnotationId ? "Edit label" : "Enter label"}
+        className="border p-2 rounded flex-grow"
+        placeholder={
+          state.editingAnnotationId
+            ? "Edit label (Min 1 char)"
+            : "Enter label (Min 1 char)"
+        }
         value={state.annotationLabel}
         onChange={(e) => setState.setAnnotationLabel(e.target.value)}
         rows={4}
@@ -23,7 +30,11 @@ const Note = ({ state, setState, actions }: ComponentModel) => {
 
       <div className="flex justify-end gap-x-2">
         <button
-          className="bg-blue-500 text-white px-4 py-2 rounded"
+          disabled={
+            state.annotationLabel.length == 0 ||
+            state.annotationLabel.trim().length == 0
+          }
+          className={`bg-blue-500 text-white px-4 py-2 rounded ${state.annotationLabel.length == 0 || state.annotationLabel.trim().length == 0 ? "opacity-40" : ""}`}
           onClick={actions.handleAddAnnotationWithLabel}
         >
           {state.editingAnnotationId ? "Save" : "Add"}

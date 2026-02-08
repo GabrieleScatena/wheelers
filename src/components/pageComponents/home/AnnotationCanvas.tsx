@@ -26,7 +26,8 @@ export const AnnotationCanvas = () => {
       >
         {/* Placeholder img */}
         <img
-          src="https://picsum.photos/800/600"
+          // src="https://picsum.photos/800/600"
+          src="/image/Incidente.png"
           alt="placeholder Img"
           className="max-w-full max-h-full shadow-lg pointer-events-none select-none"
         />

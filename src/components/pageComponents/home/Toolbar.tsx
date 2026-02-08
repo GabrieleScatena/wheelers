@@ -30,6 +30,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             label={tool.label}
             isActive={activeTool === tool.id}
             onClick={() => onToolChange(tool.id)}
+            dataCy={`tool-button-${tool.id.toLowerCase()}`}
           />
         ))}
       </div>
@@ -39,6 +40,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           label="Clear Session"
           onClick={onClearSession}
           isDanger={true}
+          dataCy="clear-session-button"
         />
       </div>
     </aside>

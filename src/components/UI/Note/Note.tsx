@@ -26,6 +26,7 @@ const Note = ({ state, setState, actions }: ComponentModel) => {
         value={state.annotationLabel}
         onChange={(e) => setState.setAnnotationLabel(e.target.value)}
         rows={4}
+        data-cy="annotation-label-input"
       />
 
       <div className="flex justify-end gap-x-2">
@@ -36,6 +37,7 @@ const Note = ({ state, setState, actions }: ComponentModel) => {
           }
           className={`bg-blue-500 text-white px-4 py-2 rounded ${state.annotationLabel.length == 0 || state.annotationLabel.trim().length == 0 ? "opacity-40" : ""}`}
           onClick={actions.handleAddAnnotationWithLabel}
+          data-cy="annotation-label-submit"
         >
           {state.editingAnnotationId ? "Save" : "Add"}
         </button>
@@ -43,6 +45,7 @@ const Note = ({ state, setState, actions }: ComponentModel) => {
         <button
           className="bg-red-500 text-white px-4 py-2 rounded"
           onClick={actions.handleCancelLabelInput}
+          data-cy="annotation-label-undo"
         >
           Undo
         </button>
@@ -51,6 +54,7 @@ const Note = ({ state, setState, actions }: ComponentModel) => {
           <button
             className="bg-gray-500 text-white px-4 py-2 rounded"
             onClick={actions.handleDeleteAnnotation}
+            data-cy="annotation-label-delete"
           >
             Delete
           </button>

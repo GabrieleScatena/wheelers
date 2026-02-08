@@ -21,6 +21,7 @@ export const AnnotationCanvas = () => {
         onMouseDown={actions.handleMouseDown}
         onMouseUp={actions.handleMouseUp}
         onMouseMove={actions.handleMouseMove}
+        data-cy="annotation-canvas"
       >
         {/* Placeholder img */}
         <img

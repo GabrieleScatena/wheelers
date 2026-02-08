@@ -19,7 +19,7 @@ function App() {
 
   return (
     <div className="flex h-screen w-screen bg-white overflow-hidden">
-      {/* Area Principale del Canvas */}
+      {/* Main area of Canvas */}
       <main className="flex-1 flex flex-col relative">
         <header className="p-4 border-b bg-white z-10">
           <h1 className="px-2 text-xl font-bold text-gray-800">
@@ -30,7 +30,7 @@ function App() {
         <AnnotationCanvas />
       </main>
 
-      {/* Area Toolbar a destra */}
+      {/* Toolbar area on the right */}
       <Toolbar
         activeTool={activeTool}
         onSaveSession={actions.saveAnnotations}

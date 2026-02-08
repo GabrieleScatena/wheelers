@@ -13,141 +13,137 @@ const MAX_LABEL_LENGTH = 5;
 export const AnnotationCanvas = () => {
   const { state, actions, setState } = useAnnotations();
 
-  const truncateLabel = (label: string): string => {
-    if (label.length > MAX_LABEL_LENGTH) {
-      return label.substring(0, MAX_LABEL_LENGTH) + "...";
-    }
-    return label;
-  };
-
   return (
     <div
-      ref={state.containerRef}
-      className={`relative flex-1 bg-gray-200 overflow-hidden flex items-center justify-center cursor-crosshair ${state.activeTool === "SELECT" ? "cursor-pointer" : "cursor-crosshair"} `}
-      onMouseDown={actions.handleMouseDown}
-      onMouseUp={actions.handleMouseUp}
-      onMouseMove={actions.handleMouseMove}
+      className={`flex-1 bg-gray-200 overflow-hidden flex items-center justify-center`}
     >
-      {/* Placeholder img */}
-      <img
-        src="https://picsum.photos/800/600"
-        alt="placeholder Img"
-        className="max-w-full max-h-full shadow-lg pointer-events-none select-none"
-        onLoad={(e) => {
-          const img = e.currentTarget;
-          setState.setImageSize({
-            width: img.clientWidth,
-            height: img.clientHeight,
-          });
-        }}
-      />
-
-      {/* Layer SVG for annotations */}
-      <svg
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        viewBox="0 0 1 1"
-        preserveAspectRatio="none"
+      <div
+        ref={state.containerRef}
+        className={`relative ${state.activeTool === "SELECT" ? "cursor-pointer" : "cursor-crosshair"}`}
+        onMouseDown={actions.handleMouseDown}
+        onMouseUp={actions.handleMouseUp}
+        onMouseMove={actions.handleMouseMove}
       >
-        {state.annotations.map((ann) => {
-          const isHovered =
-            state.activeTool === "SELECT" &&
-            state.hoveredAnnotationId === ann.id;
-          const strokeColor = ann.type === "RECTANGLE" ? "#2563eb" : "#eb2563";
-          const hoverStrokeColor =
-            ann.type === "RECTANGLE" ? "#1d4ed8" : "#c21e56";
+        {/* Placeholder img */}
+        <img
+          src="https://picsum.photos/800/600"
+          alt="placeholder Img"
+          className="max-w-full max-h-full shadow-lg pointer-events-none select-none"
+          onLoad={(e) => {
+            const img = e.currentTarget;
+            setState.setImageSize({
+              width: img.clientWidth,
+              height: img.clientHeight,
+            });
+          }}
+        />
 
-          if (ann.type === "RECTANGLE") {
-            const {
-              x,
-              y,
-              width: w,
-              height: h,
-            } = getRectangleProperties(ann.points[0], ann.points[1]);
-
-            return (
-              <Group
-                key={ann.id}
-                ann={ann}
-                mouseEnterAnnotation={() =>
-                  actions.handleMouseEnterAnnotation(ann.id)
-                }
-                mouseLeaveAnnotation={actions.handleMouseLeaveAnnotation}
-              >
+        {/* Layer SVG for annotations */}
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none"
+          viewBox="0 0 1 1"
+          preserveAspectRatio="none"
+        >
+          {state.annotations.map((ann) => {
+                                const isHovered =
+                                  state.activeTool === "SELECT" &&
+                                  state.hoveredAnnotationId === ann.id;
+                                const strokeColor = ann.type === "RECTANGLE" ? "#2563eb" : "#eb2563";
+                                const hoverStrokeColor =
+                                  ann.type === "RECTANGLE" ? "#1d4ed8" : "#c21e56";
+                      
+                                if (ann.type === "RECTANGLE") {
+                                  const {
+                                    x,
+                                    y,
+                                    width: w,
+                                    height: h,
+                                  } = getRectangleProperties(ann.points[0], ann.points[1]);
+                      
+                                  return (
+                                    <Group
+                                      key={ann.id}
+                                      ann={ann}
+                                      mouseEnterAnnotation={() =>
+                                        actions.handleMouseEnterAnnotation(ann.id)
+                                      }
+                                      mouseLeaveAnnotation={actions.handleMouseLeaveAnnotation}
+                                    >
+                                      <RectangleShape
+                                        x={x}
+                                        y={y}
+                                        width={w}
+                                        height={h}
+                                        ann={ann}
+                                        colorDefault={strokeColor}
+                                        colorHover={hoverStrokeColor}
+                                        isHover={isHovered}
+                                        state={state}
+                                        actions={actions}
+                                        setState={setState}
+                                      />
+                                    </Group>
+                                  );
+                                } else if (ann.type === "CIRCLE") {
+                                  const { cx, cy, r } = getCircleDiameterPropertiesForOval(
+                                    ann.points[0],
+                                    ann.points[1],
+                                  );
+                      
+                                  return (
+                                    <Group
+                                      key={ann.id}
+                                      ann={ann}
+                                      mouseEnterAnnotation={() =>
+                                        actions.handleMouseEnterAnnotation(ann.id)
+                                      }
+                                      mouseLeaveAnnotation={actions.handleMouseLeaveAnnotation}
+                                    >
+                                      <CircleShape
+                                        ann={ann}
+                                        cx={cx}
+                                        cy={cy}
+                                        r={r}
+                                        colorDefault={strokeColor}
+                                        colorHover={hoverStrokeColor}
+                                        isHover={isHovered}
+                                        state={state}
+                                        actions={actions}
+                                        setState={setState}
+                                      />
+                                    </Group>
+                                  );
+                                }
+                              })}
+          {/* Temporary drawing preview */}
+          {state.isDrawing && state.startPoint && state.currentPoint && (
+            <>
+              {state.activeTool === "RECTANGLE" && (
                 <RectangleShape
-                  x={x}
-                  y={y}
-                  width={w}
-                  height={h}
-                  ann={ann}
-                  colorDefault={strokeColor}
-                  colorHover={hoverStrokeColor}
-                  isHover={isHovered}
-                  state={state}
-                  actions={actions}
-                  setState={setState}
+                  isDrawingPreview={true}
+                  {...getRectangleProperties(
+                    state.startPoint,
+                    state.currentPoint,
+                  )}
                 />
-              </Group>
-            );
-          } else if (ann.type === "CIRCLE") {
-            const { cx, cy, r } = getCircleDiameterPropertiesForOval(
-              ann.points[0],
-              ann.points[1],
-            );
-
-            return (
-              <Group
-                key={ann.id}
-                ann={ann}
-                mouseEnterAnnotation={() =>
-                  actions.handleMouseEnterAnnotation(ann.id)
-                }
-                mouseLeaveAnnotation={actions.handleMouseLeaveAnnotation}
-              >
+              )}
+              {state.activeTool === "CIRCLE" && (
                 <CircleShape
-                  ann={ann}
-                  cx={cx}
-                  cy={cy}
-                  r={r}
-                  colorDefault={strokeColor}
-                  colorHover={hoverStrokeColor}
-                  isHover={isHovered}
-                  state={state}
-                  actions={actions}
-                  setState={setState}
+                  isDrawingPreview={true}
+                  {...getCircleDiameterPropertiesForOval(
+                    state.startPoint,
+                    state.currentPoint,
+                  )}
                 />
-              </Group>
-            );
-          }
-        })}
+              )}
+            </>
+          )}
+        </svg>
 
-        {/* Temporary drawing preview */}
-        {state.isDrawing && state.startPoint && state.currentPoint && (
-          <>
-            {state.activeTool === "RECTANGLE" && (
-              <RectangleShape
-                isDrawingPreview={true}
-                {...getRectangleProperties(
-                  state.startPoint,
-                  state.currentPoint,
-                )}
-              />
-            )}
-            {state.activeTool === "CIRCLE" && (
-              <CircleShape
-                isDrawingPreview={true}
-                {...getCircleDiameterPropertiesForOval(
-                  state.startPoint,
-                  state.currentPoint,
-                )}
-              />
-            )}
-          </>
+        {state.showLabelInput && (
+          <Note state={state} setState={setState} actions={actions} />
         )}
-      </svg>
-
-      {state.showLabelInput && (
-        <Note state={state} setState={setState} actions={actions} />
-      )}
+      </div>
     </div>
   );
 };

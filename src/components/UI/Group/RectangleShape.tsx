@@ -57,7 +57,7 @@ const RectangleShape = ({
       width={width}
       height={height}
       fill="rgba(59, 130, 246, 0.3)"
-      stroke={isHover ? colorDefault : colorHover}
+      stroke={isHover ? colorHover : colorDefault}
       strokeWidth="0.005"
       className="pointer-events-auto cursor-pointer"
       onClick={() => {

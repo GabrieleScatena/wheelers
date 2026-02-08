@@ -10,9 +10,9 @@ interface ComponentModel {
   cy: number;
   r: number;
   ann?: Annotation;
-  isHover?: boolean
-  colorDefault?: string;
   colorHover?: string;
+  colorDefault?: string;
+  isHover?: boolean;
   state?: AnnotationState;
   actions?: AnnotationActions;
   setState?: AnnotationSetters;
@@ -32,6 +32,7 @@ const CircleShape = ({
   setState,
   isDrawingPreview = false,
 }: ComponentModel) => {
+
   if (isDrawingPreview) {
     return (
       <circle
@@ -45,13 +46,14 @@ const CircleShape = ({
       />
     );
   }
+  
   return (
     <circle
       cx={cx}
       cy={cy}
       r={r}
       fill="rgba(246, 59, 130, 0.3)"
-      stroke={isHover ? colorDefault : colorHover}
+      stroke={isHover ? colorHover : colorDefault}
       strokeWidth="0.005"
       className="pointer-events-auto cursor-pointer"
       onClick={() => {

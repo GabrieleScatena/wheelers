@@ -75,7 +75,3 @@ All your annotations are automatically saved as you make changes, so you don't h
 *   **Styling:** Tailwind CSS
 *   **Icons:** Lucide React
 *   **Utility:** `uuid` for unique ID generation
-
-## Development Notes
-
-The code follows modern React best practices, leveraging functional components and hooks for state and side effects. TypeScript typing is used extensively to catch bugs at compile time and improve code reliability. Comments explain the "why" behind significant decisions, rather than just reiterating what the code does, aiding in long-term maintainability.

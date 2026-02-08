@@ -1,8 +1,12 @@
-import useAnnotations from "../../../hooks/useAnnotations";
-import CircleShape from "../../UI/Group/CircleShape";
-import Group from "../../UI/Group/Group";
 import RectangleShape from "../../UI/Group/RectangleShape";
 import Note from "../../UI/Note/Note";
+import {
+  getRectangleProperties,
+  getCircleDiameterPropertiesForOval,
+} from "../../../utils/geometry";
+import useAnnotations from "../../../hooks/useAnnotations";
+import Group from "../../UI/Group/Group";
+import CircleShape from "../../UI/Group/CircleShape";
 
 const MAX_LABEL_LENGTH = 5;
 
@@ -53,10 +57,12 @@ export const AnnotationCanvas = () => {
             ann.type === "RECTANGLE" ? "#1d4ed8" : "#c21e56";
 
           if (ann.type === "RECTANGLE") {
-            const x = Math.min(ann.points[0].x, ann.points[1].x);
-            const y = Math.min(ann.points[0].y, ann.points[1].y);
-            const w = Math.abs(ann.points[1].x - ann.points[0].x);
-            const h = Math.abs(ann.points[1].y - ann.points[0].y);
+            const {
+              x,
+              y,
+              width: w,
+              height: h,
+            } = getRectangleProperties(ann.points[0], ann.points[1]);
 
             return (
               <Group
@@ -83,11 +89,9 @@ export const AnnotationCanvas = () => {
               </Group>
             );
           } else if (ann.type === "CIRCLE") {
-            const cx = ann.points[0].x;
-            const cy = ann.points[0].y;
-            const r = Math.sqrt(
-              Math.pow(ann.points[1].x - ann.points[0].x, 2) +
-                Math.pow(ann.points[1].y - ann.points[0].y, 2),
+            const { cx, cy, r } = getCircleDiameterPropertiesForOval(
+              ann.points[0],
+              ann.points[1],
             );
 
             return (
@@ -122,20 +126,18 @@ export const AnnotationCanvas = () => {
             {state.activeTool === "RECTANGLE" && (
               <RectangleShape
                 isDrawingPreview={true}
-                x={Math.min(state.startPoint.x, state.currentPoint.x)}
-                y={Math.min(state.startPoint.y, state.currentPoint.y)}
-                width={Math.abs(state.currentPoint.x - state.startPoint.x)}
-                height={Math.abs(state.currentPoint.y - state.startPoint.y)}
+                {...getRectangleProperties(
+                  state.startPoint,
+                  state.currentPoint,
+                )}
               />
             )}
             {state.activeTool === "CIRCLE" && (
               <CircleShape
                 isDrawingPreview={true}
-                cx={state.startPoint.x}
-                cy={state.startPoint.y}
-                r={Math.sqrt(
-                  Math.pow(state.currentPoint.x - state.startPoint.x, 2) +
-                    Math.pow(state.currentPoint.y - state.startPoint.y, 2),
+                {...getCircleDiameterPropertiesForOval(
+                  state.startPoint,
+                  state.currentPoint,
                 )}
               />
             )}

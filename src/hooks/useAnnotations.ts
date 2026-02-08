@@ -9,6 +9,7 @@ import {
   updateAnnotationLabel,
   loadSession,
 } from "../store/annotationSlice";
+import { getRectangleProperties, getCircleDiameterPropertiesForOval } from "../utils/geometry";
 
 const ANNOTATIONS_STORAGE_KEY = "wheelers-session";
 
@@ -72,22 +73,9 @@ const useAnnotations = () => {
 
   const getAnnotationBoundingBox = (ann: Annotation) => {
     if (ann.type === "RECTANGLE") {
-      const x1 = ann.points[0].x;
-      const y1 = ann.points[0].y;
-      const x2 = ann.points[1].x;
-      const y2 = ann.points[1].y;
-      const x = Math.min(x1, x2);
-      const y = Math.min(y1, y2);
-      const width = Math.abs(x1 - x2);
-      const height = Math.abs(y1 - y2);
-      return { x, y, width, height };
+      return getRectangleProperties(ann.points[0], ann.points[1]);
     } else if (ann.type === "CIRCLE") {
-      const cx = ann.points[0].x;
-      const cy = ann.points[0].y;
-      const r = Math.sqrt(
-        Math.pow(ann.points[1].x - ann.points[0].x, 2) +
-          Math.pow(ann.points[1].y - ann.points[0].y, 2),
-      );
+      const { cx, cy, r } = getCircleDiameterPropertiesForOval(ann.points[0], ann.points[1]);
       return { x: cx - r, y: cy - r, width: 2 * r, height: 2 * r };
     }
     return { x: 0, y: 0, width: 0, height: 0 }; // Should not happen

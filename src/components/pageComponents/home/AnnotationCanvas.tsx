@@ -2,13 +2,11 @@ import RectangleShape from "../../UI/Group/RectangleShape";
 import Note from "../../UI/Note/Note";
 import {
   getRectangleProperties,
-  getCircleDiameterPropertiesForOval,
+  getCircleProperties,
 } from "../../../utils/geometry";
 import useAnnotations from "../../../hooks/useAnnotations";
 import Group from "../../UI/Group/Group";
 import CircleShape from "../../UI/Group/CircleShape";
-
-const MAX_LABEL_LENGTH = 5;
 
 export const AnnotationCanvas = () => {
   const { state, actions, setState } = useAnnotations();
@@ -29,13 +27,6 @@ export const AnnotationCanvas = () => {
           src="https://picsum.photos/800/600"
           alt="placeholder Img"
           className="max-w-full max-h-full shadow-lg pointer-events-none select-none"
-          onLoad={(e) => {
-            const img = e.currentTarget;
-            setState.setImageSize({
-              width: img.clientWidth,
-              height: img.clientHeight,
-            });
-          }}
         />
 
         {/* Layer SVG for annotations */}
@@ -45,76 +36,77 @@ export const AnnotationCanvas = () => {
           preserveAspectRatio="none"
         >
           {state.annotations.map((ann) => {
-                                const isHovered =
-                                  state.activeTool === "SELECT" &&
-                                  state.hoveredAnnotationId === ann.id;
-                                const strokeColor = ann.type === "RECTANGLE" ? "#2563eb" : "#eb2563";
-                                const hoverStrokeColor =
-                                  ann.type === "RECTANGLE" ? "#1d4ed8" : "#c21e56";
-                      
-                                if (ann.type === "RECTANGLE") {
-                                  const {
-                                    x,
-                                    y,
-                                    width: w,
-                                    height: h,
-                                  } = getRectangleProperties(ann.points[0], ann.points[1]);
-                      
-                                  return (
-                                    <Group
-                                      key={ann.id}
-                                      ann={ann}
-                                      mouseEnterAnnotation={() =>
-                                        actions.handleMouseEnterAnnotation(ann.id)
-                                      }
-                                      mouseLeaveAnnotation={actions.handleMouseLeaveAnnotation}
-                                    >
-                                      <RectangleShape
-                                        x={x}
-                                        y={y}
-                                        width={w}
-                                        height={h}
-                                        ann={ann}
-                                        colorDefault={strokeColor}
-                                        colorHover={hoverStrokeColor}
-                                        isHover={isHovered}
-                                        state={state}
-                                        actions={actions}
-                                        setState={setState}
-                                      />
-                                    </Group>
-                                  );
-                                } else if (ann.type === "CIRCLE") {
-                                  const { cx, cy, r } = getCircleDiameterPropertiesForOval(
-                                    ann.points[0],
-                                    ann.points[1],
-                                  );
-                      
-                                  return (
-                                    <Group
-                                      key={ann.id}
-                                      ann={ann}
-                                      mouseEnterAnnotation={() =>
-                                        actions.handleMouseEnterAnnotation(ann.id)
-                                      }
-                                      mouseLeaveAnnotation={actions.handleMouseLeaveAnnotation}
-                                    >
-                                      <CircleShape
-                                        ann={ann}
-                                        cx={cx}
-                                        cy={cy}
-                                        r={r}
-                                        colorDefault={strokeColor}
-                                        colorHover={hoverStrokeColor}
-                                        isHover={isHovered}
-                                        state={state}
-                                        actions={actions}
-                                        setState={setState}
-                                      />
-                                    </Group>
-                                  );
-                                }
-                              })}
+            const isHovered =
+              state.activeTool === "SELECT" &&
+              state.hoveredAnnotationId === ann.id;
+            const strokeColor =
+              ann.type === "RECTANGLE" ? "#2563eb" : "#eb2563";
+            const hoverStrokeColor =
+              ann.type === "RECTANGLE" ? "#1d4ed8" : "#c21e56";
+
+            if (ann.type === "RECTANGLE") {
+              const {
+                x,
+                y,
+                width: w,
+                height: h,
+              } = getRectangleProperties(ann.points[0], ann.points[1]);
+
+              return (
+                <Group
+                  key={ann.id}
+                  ann={ann}
+                  mouseEnterAnnotation={() =>
+                    actions.handleMouseEnterAnnotation(ann.id)
+                  }
+                  mouseLeaveAnnotation={actions.handleMouseLeaveAnnotation}
+                >
+                  <RectangleShape
+                    x={x}
+                    y={y}
+                    width={w}
+                    height={h}
+                    ann={ann}
+                    colorDefault={strokeColor}
+                    colorHover={hoverStrokeColor}
+                    isHover={isHovered}
+                    state={state}
+                    actions={actions}
+                    setState={setState}
+                  />
+                </Group>
+              );
+            } else if (ann.type === "CIRCLE") {
+              const { cx, cy, r } = getCircleProperties(
+                ann.points[0],
+                ann.points[1],
+              );
+
+              return (
+                <Group
+                  key={ann.id}
+                  ann={ann}
+                  mouseEnterAnnotation={() =>
+                    actions.handleMouseEnterAnnotation(ann.id)
+                  }
+                  mouseLeaveAnnotation={actions.handleMouseLeaveAnnotation}
+                >
+                  <CircleShape
+                    ann={ann}
+                    cx={cx}
+                    cy={cy}
+                    r={r}
+                    colorDefault={strokeColor}
+                    colorHover={hoverStrokeColor}
+                    isHover={isHovered}
+                    state={state}
+                    actions={actions}
+                    setState={setState}
+                  />
+                </Group>
+              );
+            }
+          })}
           {/* Temporary drawing preview */}
           {state.isDrawing && state.startPoint && state.currentPoint && (
             <>
@@ -130,10 +122,7 @@ export const AnnotationCanvas = () => {
               {state.activeTool === "CIRCLE" && (
                 <CircleShape
                   isDrawingPreview={true}
-                  {...getCircleDiameterPropertiesForOval(
-                    state.startPoint,
-                    state.currentPoint,
-                  )}
+                  {...getCircleProperties(state.startPoint, state.currentPoint)}
                 />
               )}
             </>

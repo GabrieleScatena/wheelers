@@ -23,7 +23,7 @@ export const getRectangleProperties = (p1: Point, p2: Point) => {
  * @param p2 The second point defining the diameter.
  * @returns An object containing the center (cx, cy) and radius (r) of the circle.
  */
-export const getCircleDiameterPropertiesForOval = (p1: Point, p2: Point) => {
+export const getCircleProperties = (p1: Point, p2: Point) => {
   const cx = (p1.x + p2.x) / 2;
   const cy = (p1.y + p2.y) / 2;
 

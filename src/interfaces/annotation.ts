@@ -1,4 +1,4 @@
-export type Tool = 'SELECT' | 'RECTANGLE' | 'CIRCLE';
+export type Tool = 'SELECT' | 'RECTANGLE' | 'CIRCLE' | 'MOVE';
 
 export interface Point {
   x: number; // Range [0, 1]

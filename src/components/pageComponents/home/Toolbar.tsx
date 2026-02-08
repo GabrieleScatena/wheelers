@@ -1,4 +1,4 @@
-import { MousePointer2, Square, Circle, Trash2 } from "lucide-react";
+import { MousePointer2, Square, Circle, Trash2, Move } from "lucide-react";
 import type { Tool } from "../../../interfaces/annotation";
 import ToolbarButton from "../../UI/ToolbarButton/ToolbarButton";
 
@@ -17,6 +17,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     { id: "SELECT", icon: MousePointer2, label: "Selection" },
     { id: "RECTANGLE", icon: Square, label: "Rectangle" },
     { id: "CIRCLE", icon: Circle, label: "Circle" },
+    { id: "MOVE", icon: Move, label: "Move" },
   ];
 
   return (

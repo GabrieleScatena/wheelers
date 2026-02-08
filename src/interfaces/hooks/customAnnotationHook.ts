@@ -35,7 +35,6 @@ export interface AnnotationActions {
 }
 
 export interface AnnotationSetters {
-  setImageSize: (size: { width: number; height: number }) => void;
   setShowLabelInput: (show: boolean) => void;
   setAnnotationLabel: (label: string) => void;
   setEditingAnnotationId: (id: string | null) => void;

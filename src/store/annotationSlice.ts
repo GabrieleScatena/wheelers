@@ -18,13 +18,16 @@ export const annotationSlice = createSlice({
   name: "annotations",
   initialState,
   reducers: {
+    // Set the active tool
     setTool: (state, action: PayloadAction<Tool>) => {
       state.activeTool = action.payload;
       state.selectedId = null; // Reset selezione al cambio tool
     },
+    // Select an annotation
     selectAnnotation: (state, action: PayloadAction<string | null>) => {
       state.selectedId = action.payload;
     },
+    // Add a new annotation
     addAnnotation: (
       state,
       action: PayloadAction<{
@@ -41,6 +44,7 @@ export const annotationSlice = createSlice({
       });
       state.activeTool = "SELECT"; // Torna a selezione dopo il disegno
     },
+    // Update the label of an annotation
     updateAnnotationLabel: (
       state,
       action: PayloadAction<{ id: string; label: string }>,
@@ -48,6 +52,7 @@ export const annotationSlice = createSlice({
       const ann = state.annotations.find((a) => a.id === action.payload.id);
       if (ann) ann.label = action.payload.label;
     },
+    // Delete an annotation
     deleteAnnotation: (state, action: PayloadAction<string>) => {
       state.annotations = state.annotations.filter(
         (ann) => ann.id !== action.payload,
@@ -56,10 +61,11 @@ export const annotationSlice = createSlice({
         state.selectedId = null;
       }
     },
-    // Utile per il "Bonus" del caricamento sessione
+    // Load annotations from localStorage
     loadSession: (state, action: PayloadAction<Annotation[]>) => {
       state.annotations = action.payload;
     },
+    // Update an annotation
     updateAnnotation: (state, action: PayloadAction<Partial<Annotation> & { id: string }>) => {
       const index = state.annotations.findIndex(ann => ann.id === action.payload.id);
       if (index !== -1) {

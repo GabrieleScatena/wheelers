@@ -8,14 +8,14 @@ import {
   deleteAnnotation,
   updateAnnotationLabel,
   loadSession,
+  updateAnnotation,
 } from "../store/annotationSlice";
-import { getRectangleProperties, getCircleDiameterPropertiesForOval } from "../utils/geometry";
+import { getRectangleProperties, getCircleProperties } from "../utils/geometry";
 
 const ANNOTATIONS_STORAGE_KEY = "wheelers-session";
 
 const useAnnotations = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
   const [isDrawing, setIsDrawing] = useState(false);
   const [startPoint, setStartPoint] = useState<Point | null>(null);
   const [currentPoint, setCurrentPoint] = useState<Point | null>(null);
@@ -24,7 +24,7 @@ const useAnnotations = () => {
     type: "RECTANGLE" | "CIRCLE";
     points: Point[];
   } | null>(null);
-  
+
   const [annotationLabel, setAnnotationLabel] = useState("");
   const [hoveredAnnotationId, setHoveredAnnotationId] = useState<string | null>(
     null,
@@ -32,6 +32,16 @@ const useAnnotations = () => {
   const [editingAnnotationId, setEditingAnnotationId] = useState<string | null>(
     null,
   );
+
+  // State for dragging annotations
+  const [isDraggingAnnotation, setIsDraggingAnnotation] = useState(false);
+  const [draggedAnnotationId, setDraggedAnnotationId] = useState<string | null>(
+    null,
+  );
+  const [dragStartPoint, setDragStartPoint] = useState<Point | null>(null);
+  const [initialAnnotationPoints, setInitialAnnotationPoints] = useState<
+    Point[] | null
+  >(null);
 
   const { activeTool, annotations, selectedId } = useSelector(
     (state: RootState) => state.annotations,
@@ -55,13 +65,17 @@ const useAnnotations = () => {
   useEffect(() => {
     try {
       if (annotations.length > 0) {
-        localStorage.setItem(ANNOTATIONS_STORAGE_KEY, JSON.stringify(annotations));
+        localStorage.setItem(
+          ANNOTATIONS_STORAGE_KEY,
+          JSON.stringify(annotations),
+        );
       }
     } catch (error) {
       console.error("Failed to save annotations to local storage:", error);
     }
   }, [annotations]);
-  
+
+  // Helper function to get normalized coordinates
   const getNormalizedCoords = (e: React.MouseEvent | MouseEvent): Point => {
     if (!containerRef.current) return { x: 0, y: 0 };
     const rect = containerRef.current.getBoundingClientRect();
@@ -71,33 +85,153 @@ const useAnnotations = () => {
     };
   };
 
+  // Helper function to get the bounding box of an annotation
   const getAnnotationBoundingBox = (ann: Annotation) => {
     if (ann.type === "RECTANGLE") {
       return getRectangleProperties(ann.points[0], ann.points[1]);
     } else if (ann.type === "CIRCLE") {
-      const { cx, cy, r } = getCircleDiameterPropertiesForOval(ann.points[0], ann.points[1]);
+      const { cx, cy, r } = getCircleProperties(ann.points[0], ann.points[1]);
       return { x: cx - r, y: cy - r, width: 2 * r, height: 2 * r };
     }
     return { x: 0, y: 0, width: 0, height: 0 }; // Should not happen
   };
 
+  // Handle mouse down event
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (activeTool === "SELECT") return;
+    const normalizedCoords = getNormalizedCoords(e);
 
+    // SELECT mode
+    if (activeTool === "SELECT") {
+      // If we are in SELECT mode, just select the annotation that was clicked
+      let clickedAnnotationId: string | null = null;
+      for (const ann of annotations) {
+        const bbox = getAnnotationBoundingBox(ann);
+        // Check if normalizedCoords is within the bounding box
+        if (
+          normalizedCoords.x >= bbox.x &&
+          normalizedCoords.x <= bbox.x + bbox.width &&
+          normalizedCoords.y >= bbox.y &&
+          normalizedCoords.y <= bbox.y + bbox.height
+        ) {
+          clickedAnnotationId = ann.id;
+          break;
+        }
+      }
+      dispatch(selectAnnotation(clickedAnnotationId));
+      if (clickedAnnotationId) {
+        setEditingAnnotationId(clickedAnnotationId);
+        setAnnotationLabel(
+          annotations.find((a) => a.id === clickedAnnotationId)?.label || "",
+        );
+        setShowLabelInput(true);
+      } else {
+        // If empty space is clicked, deselect the annotation but don't close the label input modal.
+        // The modal should be closed by its own actions (save/cancel).
+        // Only if no input is currently shown, clear the editing states.
+        if (!showLabelInput) {
+          setEditingAnnotationId(null);
+          setAnnotationLabel("");
+        }
+      }
+      return;
+    }
+
+    // MOVE mode
+    if (activeTool === "MOVE") {
+      let clickedAnnotation: Annotation | null = null;
+      for (const ann of annotations) {
+        const bbox = getAnnotationBoundingBox(ann);
+        if (
+          normalizedCoords.x >= bbox.x &&
+          normalizedCoords.x <= bbox.x + bbox.width &&
+          normalizedCoords.y >= bbox.y &&
+          normalizedCoords.y <= bbox.y + bbox.height
+        ) {
+          clickedAnnotation = ann;
+          break;
+        }
+      }
+
+      // If an annotation was clicked, start dragging it
+                  if (clickedAnnotation) {
+                    setIsDraggingAnnotation(true);
+                    setDraggedAnnotationId(clickedAnnotation.id);
+                    setDragStartPoint(normalizedCoords);
+                    setInitialAnnotationPoints(clickedAnnotation.points);
+                    dispatch(selectAnnotation(clickedAnnotation.id)); // Select the dragged annotation
+                    return; // Prevent drawing if dragging an annotation
+                  }    }
+
+    // If not SELECT or MOVE on an existing annotation, start drawing
     setIsDrawing(true);
-    setStartPoint(getNormalizedCoords(e));
-    setCurrentPoint(getNormalizedCoords(e)); // Initialize currentPoint on mouse down
+    setStartPoint(normalizedCoords);
+    setCurrentPoint(normalizedCoords); // Initialize currentPoint on mouse down
   };
 
+  // Handle mouse move event
   const handleMouseMove = (e: React.MouseEvent) => {
+    const normalizedCoords = getNormalizedCoords(e);
+    if (
+      isDraggingAnnotation &&
+      draggedAnnotationId &&
+      dragStartPoint &&
+      initialAnnotationPoints
+    ) {
+      let dx = normalizedCoords.x - dragStartPoint.x;
+      let dy = normalizedCoords.y - dragStartPoint.y;
+
+      // Calculate the bounding box of the annotation's initial points
+      const minInitialX = Math.min(...initialAnnotationPoints.map((p) => p.x));
+      const maxInitialX = Math.max(...initialAnnotationPoints.map((p) => p.x));
+      const minInitialY = Math.min(...initialAnnotationPoints.map((p) => p.y));
+      const maxInitialY = Math.max(...initialAnnotationPoints.map((p) => p.y));
+
+      // Deny to get out of the svg box
+      if (minInitialX + dx < 0) {
+        // If left edge goes past 0
+        dx = -minInitialX;
+      } else if (maxInitialX + dx > 1) {
+        // If right edge goes past 1
+        dx = 1 - maxInitialX;
+      }
+
+      if (minInitialY + dy < 0) {
+        // If top edge goes past 0
+        dy = -minInitialY;
+      } else if (maxInitialY + dy > 1) {
+        // If bottom edge goes past 1
+        dy = 1 - maxInitialY;
+      }
+
+      const clampedNewPoints = initialAnnotationPoints.map((p) => ({
+        x: p.x + dx,
+        y: p.y + dy,
+      }));
+      dispatch(
+        updateAnnotation({ id: draggedAnnotationId, points: clampedNewPoints }),
+      );
+      return;
+    }
+
+    // If not dragging, update the current point
     if (!isDrawing || !startPoint) return;
-    setCurrentPoint(getNormalizedCoords(e));
+    setCurrentPoint(normalizedCoords);
   };
 
+  // \
   const handleMouseUp = (e: React.MouseEvent) => {
-    if (!isDrawing || !startPoint) return;
-
     const endPoint = getNormalizedCoords(e);
+
+    if (isDraggingAnnotation) {
+      // Dragging finished, reset states
+      setIsDraggingAnnotation(false);
+      setDraggedAnnotationId(null);
+      setDragStartPoint(null);
+      setInitialAnnotationPoints(null);
+      return;
+    }
+
+    if (!isDrawing || !startPoint) return;
 
     setIsDrawing(false);
     setStartPoint(null);
@@ -129,12 +263,14 @@ const useAnnotations = () => {
       }
     }
 
+    // If a new annotation was created, show the label input
     if (newAnnData) {
       setNewAnnotationData(newAnnData);
       setShowLabelInput(true);
     }
   };
 
+  // Handle adding annotation with label
   const handleAddAnnotationWithLabel = () => {
     if (annotationLabel.trim() === "") return;
 
@@ -158,6 +294,7 @@ const useAnnotations = () => {
     setEditingAnnotationId(null);
   };
 
+  // Handle cancel label input
   const handleCancelLabelInput = () => {
     setAnnotationLabel("");
     setNewAnnotationData(null);
@@ -165,6 +302,7 @@ const useAnnotations = () => {
     setEditingAnnotationId(null);
   };
 
+  // Handle delete annotation
   const handleDeleteAnnotation = () => {
     if (editingAnnotationId) {
       dispatch(deleteAnnotation(editingAnnotationId));
@@ -175,18 +313,21 @@ const useAnnotations = () => {
     }
   };
 
+  // Handle mouse enter annotation
   const handleMouseEnterAnnotation = (id: string) => {
     if (activeTool === "SELECT") {
       setHoveredAnnotationId(id);
     }
   };
 
+  // Handle mouse leave annotation
   const handleMouseLeaveAnnotation = () => {
     if (activeTool === "SELECT") {
       setHoveredAnnotationId(null);
     }
   };
 
+  // Handle clear session
   const handleClearSession = () => {
     localStorage.removeItem(ANNOTATIONS_STORAGE_KEY);
     dispatch(loadSession([]));
@@ -221,7 +362,6 @@ const useAnnotations = () => {
       selectAnnotation,
     },
     setState: {
-      setImageSize,
       setShowLabelInput,
       setAnnotationLabel,
       setEditingAnnotationId,

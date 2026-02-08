@@ -60,9 +60,10 @@ const useAnnotations = () => {
       console.error("Failed to load annotations from local storage:", error);
     }
   }, [dispatch]);
+  
+  // Save annotations to localStorage
+  const saveAnnotations = () => {
 
-  // Save annotations to localStorage whenever they change, don't save the initial empty state on first render
-  useEffect(() => {
     try {
       if (annotations.length > 0) {
         localStorage.setItem(
@@ -70,10 +71,10 @@ const useAnnotations = () => {
           JSON.stringify(annotations),
         );
       }
-    } catch (error) {
-      console.error("Failed to save annotations to local storage:", error);
+    } catch (err) {
+      console.error(err);
     }
-  }, [annotations]);
+  };
 
   // Helper function to get normalized coordinates
   const getNormalizedCoords = (e: React.MouseEvent | MouseEvent): Point => {
@@ -361,6 +362,7 @@ const useAnnotations = () => {
       handleMouseLeaveAnnotation,
       getAnnotationBoundingBox,
       handleClearSession,
+      saveAnnotations,
       dispatch,
       selectAnnotation,
     },

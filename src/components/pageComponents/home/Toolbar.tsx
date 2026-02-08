@@ -4,6 +4,7 @@ import {
   Circle,
   Trash2,
   Move,
+  Save,
   type LucideProps,
 } from "lucide-react";
 import { Tool } from "../../../interfaces/annotation";
@@ -13,11 +14,13 @@ import type { ForwardRefExoticComponent, RefAttributes } from "react";
 interface ToolbarProps {
   activeTool: Tool;
   onToolChange: (tool: Tool) => void;
+  onSaveSession: () => void;
   onClearSession: () => void;
 }
 
 export const Toolbar: React.FC<ToolbarProps> = ({
   activeTool,
+  onSaveSession,
   onToolChange,
   onClearSession,
 }) => {
@@ -48,7 +51,13 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           />
         ))}
       </div>
-      <div className="flex flex-col ">
+      <div className="flex flex-col gap-y-3 ">
+        <ToolbarButton
+          icon={Save}
+          label="Save Session"
+          onClick={onSaveSession}
+          dataCy="save-session-button"
+        />
         <ToolbarButton
           icon={Trash2}
           label="Clear Session"

@@ -33,6 +33,7 @@ function App() {
       {/* Area Toolbar a destra */}
       <Toolbar
         activeTool={activeTool}
+        onSaveSession={actions.saveAnnotations}
         onToolChange={handleToolChange}
         onClearSession={actions.handleClearSession}
       />

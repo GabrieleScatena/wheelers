@@ -1,4 +1,7 @@
 import useAnnotations from "../../../hooks/useAnnotations";
+import CircleShape from "../../UI/Group/CircleShape";
+import Group from "../../UI/Group/Group";
+import RectangleShape from "../../UI/Group/RectangleShape";
 import Note from "../../UI/Note/Note";
 
 const MAX_LABEL_LENGTH = 5;
@@ -56,41 +59,28 @@ export const AnnotationCanvas = () => {
             const h = Math.abs(ann.points[1].y - ann.points[0].y);
 
             return (
-              <g
+              <Group
                 key={ann.id}
-                onMouseEnter={() => actions.handleMouseEnterAnnotation(ann.id)}
-                onMouseLeave={actions.handleMouseLeaveAnnotation}
+                ann={ann}
+                mouseEnterAnnotation={() =>
+                  actions.handleMouseEnterAnnotation(ann.id)
+                }
+                mouseLeaveAnnotation={actions.handleMouseLeaveAnnotation}
               >
-                <rect
+                <RectangleShape
                   x={x}
                   y={y}
                   width={w}
                   height={h}
-                  fill="rgba(59, 130, 246, 0.3)"
-                  stroke={isHovered ? hoverStrokeColor : strokeColor}
-                  strokeWidth="0.005"
-                  className="pointer-events-auto cursor-pointer"
-                  onClick={() => {
-                    actions.dispatch(actions.selectAnnotation(ann.id));
-                    if (state.activeTool === "SELECT") {
-                      setState.setEditingAnnotationId(ann.id);
-                      setState.setAnnotationLabel(ann.label); // Pre-fill label for editing
-                      setState.setShowLabelInput(true); // Show modal for editing
-                    }
-                  }}
+                  ann={ann}
+                  colorDefault={strokeColor}
+                  colorHover={hoverStrokeColor}
+                  isHover={isHovered}
+                  state={state}
+                  actions={actions}
+                  setState={setState}
                 />
-                {/* <text
-                  x={x + w / 2}
-                  y={y + h / 2}
-                  dominantBaseline="middle"
-                  textAnchor="middle"
-                  fontSize="0.03"
-                  fill="black"
-                  className="pointer-events-none select-none"
-                >
-                  {truncateLabel(ann.label)}
-                </text> */}
-              </g>
+              </Group>
             );
           } else if (ann.type === "CIRCLE") {
             const cx = ann.points[0].x;
@@ -101,40 +91,27 @@ export const AnnotationCanvas = () => {
             );
 
             return (
-              <g
+              <Group
                 key={ann.id}
-                onMouseEnter={() => actions.handleMouseEnterAnnotation(ann.id)}
-                onMouseLeave={actions.handleMouseLeaveAnnotation}
+                ann={ann}
+                mouseEnterAnnotation={() =>
+                  actions.handleMouseEnterAnnotation(ann.id)
+                }
+                mouseLeaveAnnotation={actions.handleMouseLeaveAnnotation}
               >
-                <circle
+                <CircleShape
+                  ann={ann}
                   cx={cx}
                   cy={cy}
                   r={r}
-                  fill="rgba(246, 59, 130, 0.3)"
-                  stroke={isHovered ? hoverStrokeColor : strokeColor}
-                  strokeWidth="0.005"
-                  className="pointer-events-auto cursor-pointer"
-                  onClick={() => {
-                    actions.dispatch(actions.selectAnnotation(ann.id));
-                    if (state.activeTool === "SELECT") {
-                      setState.setEditingAnnotationId(ann.id);
-                      setState.setAnnotationLabel(ann.label);
-                      setState.setShowLabelInput(true);
-                    }
-                  }}
+                  colorDefault={strokeColor}
+                  colorHover={hoverStrokeColor}
+                  isHover={isHovered}
+                  state={state}
+                  actions={actions}
+                  setState={setState}
                 />
-                {/* <text
-                  x={cx}
-                  y={cy}
-                  dominantBaseline="middle"
-                  textAnchor="middle"
-                  fontSize="0.03"
-                  fill="black"
-                  className="pointer-events-none select-none"
-                >
-                  {truncateLabel(ann.label)}
-                </text> */}
-              </g>
+              </Group>
             );
           }
         })}
@@ -143,28 +120,23 @@ export const AnnotationCanvas = () => {
         {state.isDrawing && state.startPoint && state.currentPoint && (
           <>
             {state.activeTool === "RECTANGLE" && (
-              <rect
+              <RectangleShape
+                isDrawingPreview={true}
                 x={Math.min(state.startPoint.x, state.currentPoint.x)}
                 y={Math.min(state.startPoint.y, state.currentPoint.y)}
                 width={Math.abs(state.currentPoint.x - state.startPoint.x)}
                 height={Math.abs(state.currentPoint.y - state.startPoint.y)}
-                fill="rgba(59, 130, 246, 0.1)"
-                stroke="#2563eb"
-                strokeDasharray="0.01 0.005"
-                strokeWidth="0.003"
               />
             )}
             {state.activeTool === "CIRCLE" && (
-              <circle
+              <CircleShape
+                isDrawingPreview={true}
                 cx={state.startPoint.x}
                 cy={state.startPoint.y}
                 r={Math.sqrt(
                   Math.pow(state.currentPoint.x - state.startPoint.x, 2) +
                     Math.pow(state.currentPoint.y - state.startPoint.y, 2),
                 )}
-                fill="rgba(246, 59, 130, 0.1)"
-                strokeDasharray="0.01 0.005"
-                strokeWidth="0.003"
               />
             )}
           </>

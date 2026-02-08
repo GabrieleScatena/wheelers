@@ -11,7 +11,7 @@ function App() {
     (state: RootState) => state.annotations.activeTool,
   );
   const dispatch = useDispatch();
-  const { actions } = useAnnotations(); // Get actions from the hook
+  const { actions } = useAnnotations();
 
   const handleToolChange = (tool: Tool) => {
     dispatch(setTool(tool));

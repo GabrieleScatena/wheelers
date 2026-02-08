@@ -23,6 +23,7 @@ const useAnnotations = () => {
     type: "RECTANGLE" | "CIRCLE";
     points: Point[];
   } | null>(null);
+  
   const [annotationLabel, setAnnotationLabel] = useState("");
   const [hoveredAnnotationId, setHoveredAnnotationId] = useState<string | null>(
     null,

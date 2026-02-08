@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { Annotation, Point, Tool } from "../annotation";
+import type { Annotation, Point, Tool } from "./annotation";
 
 export interface AnnotationState {
   containerRef: RefObject<HTMLDivElement | null>;

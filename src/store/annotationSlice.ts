@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { v4 as uuidv4 } from "uuid";
-import type { Annotation, Point, Tool } from "../interfaces/annotation";
+import { Tool, type Annotation, type Point } from "../interfaces/annotation";
 
 interface AnnotationState {
   annotations: Annotation[];
@@ -10,7 +10,7 @@ interface AnnotationState {
 
 const initialState: AnnotationState = {
   annotations: [],
-  activeTool: "SELECT",
+  activeTool: Tool.SELECT,
   selectedId: null,
 };
 
@@ -31,7 +31,7 @@ export const annotationSlice = createSlice({
     addAnnotation: (
       state,
       action: PayloadAction<{
-        type: "RECTANGLE" | "CIRCLE";
+        type: Tool;
         points: Point[];
         label: string;
       }>,
@@ -42,7 +42,7 @@ export const annotationSlice = createSlice({
         points: action.payload.points,
         label: action.payload.label,
       });
-      state.activeTool = "SELECT"; // Torna a selezione dopo il disegno
+      state.activeTool = Tool.SELECT; // Fallback on "select" after drawing
     },
     // Update the label of an annotation
     updateAnnotationLabel: (
@@ -66,10 +66,18 @@ export const annotationSlice = createSlice({
       state.annotations = action.payload;
     },
     // Update an annotation
-    updateAnnotation: (state, action: PayloadAction<Partial<Annotation> & { id: string }>) => {
-      const index = state.annotations.findIndex(ann => ann.id === action.payload.id);
+    updateAnnotation: (
+      state,
+      action: PayloadAction<Partial<Annotation> & { id: string }>,
+    ) => {
+      const index = state.annotations.findIndex(
+        (ann) => ann.id === action.payload.id,
+      );
       if (index !== -1) {
-        state.annotations[index] = { ...state.annotations[index], ...action.payload };
+        state.annotations[index] = {
+          ...state.annotations[index],
+          ...action.payload,
+        };
       }
     },
   },

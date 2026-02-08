@@ -1,10 +1,9 @@
-import { Weight } from "lucide-react";
-import type { Annotation } from "../../../interfaces/annotation";
+import { Tool, type Annotation } from "../../../interfaces/annotation";
 import type {
   AnnotationActions,
   AnnotationSetters,
   AnnotationState,
-} from "../../../interfaces/hooks/customAnnotationHook";
+} from "../../../interfaces/customAnnotationHook";
 
 interface ComponentModel {
   x: number;
@@ -62,7 +61,7 @@ const RectangleShape = ({
       className="pointer-events-auto cursor-pointer"
       onClick={() => {
         actions!.dispatch(actions!.selectAnnotation(ann!.id));
-        if (state!.activeTool === "SELECT") {
+        if (state!.activeTool === Tool.SELECT) {
           setState!.setEditingAnnotationId(ann!.id);
           setState!.setAnnotationLabel(ann!.label);
           setState!.setShowLabelInput(true);

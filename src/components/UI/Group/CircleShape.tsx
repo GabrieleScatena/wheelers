@@ -1,9 +1,9 @@
-import type { Annotation } from "../../../interfaces/annotation";
+import { Tool, type Annotation } from "../../../interfaces/annotation";
 import type {
   AnnotationActions,
   AnnotationSetters,
   AnnotationState,
-} from "../../../interfaces/hooks/customAnnotationHook";
+} from "../../../interfaces/customAnnotationHook";
 
 interface ComponentModel {
   cx: number;
@@ -32,7 +32,6 @@ const CircleShape = ({
   setState,
   isDrawingPreview = false,
 }: ComponentModel) => {
-
   if (isDrawingPreview) {
     return (
       <circle
@@ -46,7 +45,7 @@ const CircleShape = ({
       />
     );
   }
-  
+
   return (
     <circle
       cx={cx}
@@ -58,7 +57,7 @@ const CircleShape = ({
       className="pointer-events-auto cursor-pointer"
       onClick={() => {
         actions!.dispatch(actions!.selectAnnotation(ann!.id));
-        if (state!.activeTool === "SELECT") {
+        if (state!.activeTool === Tool.SELECT) {
           setState!.setEditingAnnotationId(ann!.id);
           setState!.setAnnotationLabel(ann!.label);
           setState!.setShowLabelInput(true);

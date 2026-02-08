@@ -2,7 +2,7 @@ import type {
   AnnotationActions,
   AnnotationSetters,
   AnnotationState,
-} from "../../../interfaces/hooks/customAnnotationHook";
+} from "../../../interfaces/customAnnotationHook";
 
 interface ComponentModel {
   state: AnnotationState;

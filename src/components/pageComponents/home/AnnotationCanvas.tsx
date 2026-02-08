@@ -7,6 +7,7 @@ import {
 import useAnnotations from "../../../hooks/useAnnotations";
 import Group from "../../UI/Group/Group";
 import CircleShape from "../../UI/Group/CircleShape";
+import { Tool } from "../../../interfaces/annotation";
 
 export const AnnotationCanvas = () => {
   const { state, actions, setState } = useAnnotations();
@@ -17,7 +18,7 @@ export const AnnotationCanvas = () => {
     >
       <div
         ref={state.containerRef}
-        className={`relative ${state.activeTool === "SELECT" ? "cursor-pointer" : "cursor-crosshair"}`}
+        className={`relative ${state.activeTool === Tool.SELECT ? "cursor-pointer" : "cursor-crosshair"}`}
         onMouseDown={actions.handleMouseDown}
         onMouseUp={actions.handleMouseUp}
         onMouseMove={actions.handleMouseMove}
@@ -38,14 +39,14 @@ export const AnnotationCanvas = () => {
         >
           {state.annotations.map((ann) => {
             const isHovered =
-              state.activeTool === "SELECT" &&
+              state.activeTool === Tool.SELECT &&
               state.hoveredAnnotationId === ann.id;
             const strokeColor =
-              ann.type === "RECTANGLE" ? "#2563eb" : "#eb2563";
+              ann.type === Tool.RECTANGLE ? "#2563eb" : "#eb2563";
             const hoverStrokeColor =
-              ann.type === "RECTANGLE" ? "#1d4ed8" : "#c21e56";
+              ann.type === Tool.RECTANGLE ? "#1d4ed8" : "#c21e56";
 
-            if (ann.type === "RECTANGLE") {
+            if (ann.type === Tool.RECTANGLE) {
               const {
                 x,
                 y,
@@ -77,7 +78,7 @@ export const AnnotationCanvas = () => {
                   />
                 </Group>
               );
-            } else if (ann.type === "CIRCLE") {
+            } else if (ann.type === Tool.CIRCLE) {
               const { cx, cy, r } = getCircleProperties(
                 ann.points[0],
                 ann.points[1],
@@ -111,7 +112,7 @@ export const AnnotationCanvas = () => {
           {/* Temporary drawing preview */}
           {state.isDrawing && state.startPoint && state.currentPoint && (
             <>
-              {state.activeTool === "RECTANGLE" && (
+              {state.activeTool === Tool.RECTANGLE && (
                 <RectangleShape
                   isDrawingPreview={true}
                   {...getRectangleProperties(
@@ -120,7 +121,7 @@ export const AnnotationCanvas = () => {
                   )}
                 />
               )}
-              {state.activeTool === "CIRCLE" && (
+              {state.activeTool === Tool.CIRCLE && (
                 <CircleShape
                   isDrawingPreview={true}
                   {...getCircleProperties(state.startPoint, state.currentPoint)}

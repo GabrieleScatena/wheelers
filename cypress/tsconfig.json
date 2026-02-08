@@ -4,7 +4,6 @@
     "lib": ["ES2022", "DOM"],
     "module": "ESNext",
     "types": ["cypress", "node"],
-    "moduleResolution": "node",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,

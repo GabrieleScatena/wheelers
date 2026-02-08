@@ -1,4 +1,9 @@
-export type Tool = 'SELECT' | 'RECTANGLE' | 'CIRCLE' | 'MOVE';
+export enum Tool {
+  SELECT = "SELECT",
+  RECTANGLE = "RECTANGLE",
+  CIRCLE = "CIRCLE",
+  MOVE = "MOVE",
+}
 
 export interface Point {
   x: number; // Range [0, 1]
@@ -7,7 +12,7 @@ export interface Point {
 
 export interface Annotation {
   id: string;
-  type: 'RECTANGLE' | 'CIRCLE';
+  type: Tool;
   label: string;
-  points: Point[]; // Rettangolo: [start, end] | Cerchio: [centro, raggio]
+  points: Point[]; // Rectangle: [start, end] | Circle: [center, radius]
 }

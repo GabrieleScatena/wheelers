@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import type { Annotation, Point } from "../interfaces/annotation";
+import { Tool, type Annotation, type Point } from "../interfaces/annotation";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../store";
 import {
@@ -21,7 +21,7 @@ const useAnnotations = () => {
   const [currentPoint, setCurrentPoint] = useState<Point | null>(null);
   const [showLabelInput, setShowLabelInput] = useState(false);
   const [newAnnotationData, setNewAnnotationData] = useState<{
-    type: "RECTANGLE" | "CIRCLE";
+    type: Tool.RECTANGLE | Tool.CIRCLE;
     points: Point[];
   } | null>(null);
 
@@ -43,7 +43,7 @@ const useAnnotations = () => {
     Point[] | null
   >(null);
 
-  const { activeTool, annotations, selectedId } = useSelector(
+  const { activeTool, annotations } = useSelector(
     (state: RootState) => state.annotations,
   );
   const dispatch = useDispatch();
@@ -87,9 +87,9 @@ const useAnnotations = () => {
 
   // Helper function to get the bounding box of an annotation
   const getAnnotationBoundingBox = (ann: Annotation) => {
-    if (ann.type === "RECTANGLE") {
+    if (ann.type === Tool.RECTANGLE) {
       return getRectangleProperties(ann.points[0], ann.points[1]);
-    } else if (ann.type === "CIRCLE") {
+    } else if (ann.type === Tool.CIRCLE) {
       const { cx, cy, r } = getCircleProperties(ann.points[0], ann.points[1]);
       return { x: cx - r, y: cy - r, width: 2 * r, height: 2 * r };
     }
@@ -101,7 +101,7 @@ const useAnnotations = () => {
     const normalizedCoords = getNormalizedCoords(e);
 
     // SELECT mode
-    if (activeTool === "SELECT") {
+    if (activeTool === Tool.SELECT) {
       // If we are in SELECT mode, just select the annotation that was clicked
       let clickedAnnotationId: string | null = null;
       for (const ann of annotations) {
@@ -137,7 +137,7 @@ const useAnnotations = () => {
     }
 
     // MOVE mode
-    if (activeTool === "MOVE") {
+    if (activeTool === Tool.MOVE) {
       let clickedAnnotation: Annotation | null = null;
       for (const ann of annotations) {
         const bbox = getAnnotationBoundingBox(ann);
@@ -153,14 +153,15 @@ const useAnnotations = () => {
       }
 
       // If an annotation was clicked, start dragging it
-                  if (clickedAnnotation) {
-                    setIsDraggingAnnotation(true);
-                    setDraggedAnnotationId(clickedAnnotation.id);
-                    setDragStartPoint(normalizedCoords);
-                    setInitialAnnotationPoints(clickedAnnotation.points);
-                    dispatch(selectAnnotation(clickedAnnotation.id)); // Select the dragged annotation
-                    return; // Prevent drawing if dragging an annotation
-                  }    }
+      if (clickedAnnotation) {
+        setIsDraggingAnnotation(true);
+        setDraggedAnnotationId(clickedAnnotation.id);
+        setDragStartPoint(normalizedCoords);
+        setInitialAnnotationPoints(clickedAnnotation.points);
+        dispatch(selectAnnotation(clickedAnnotation.id)); // Select the dragged annotation
+        return; // Prevent drawing if dragging an annotation
+      }
+    }
 
     // If not SELECT or MOVE on an existing annotation, start drawing
     setIsDrawing(true);
@@ -237,27 +238,29 @@ const useAnnotations = () => {
     setStartPoint(null);
     setCurrentPoint(null); // Reset currentPoint on mouse up
 
-    let newAnnData: { type: "RECTANGLE" | "CIRCLE"; points: Point[] } | null =
-      null;
+    let newAnnData: {
+      type: Tool.RECTANGLE | Tool.CIRCLE;
+      points: Point[];
+    } | null = null;
 
-    if (activeTool === "RECTANGLE") {
+    if (activeTool === Tool.RECTANGLE) {
       if (
         Math.abs(startPoint.x - endPoint.x) > 0.01 ||
         Math.abs(startPoint.y - endPoint.y) > 0.01
       ) {
         newAnnData = {
-          type: "RECTANGLE",
+          type: Tool.RECTANGLE,
           points: [startPoint, endPoint],
         };
       }
-    } else if (activeTool === "CIRCLE") {
+    } else if (activeTool === Tool.CIRCLE) {
       const radius = Math.sqrt(
         Math.pow(endPoint.x - startPoint.x, 2) +
           Math.pow(endPoint.y - startPoint.y, 2),
       );
       if (radius > 0.01) {
         newAnnData = {
-          type: "CIRCLE",
+          type: Tool.CIRCLE,
           points: [startPoint, endPoint],
         };
       }
@@ -315,14 +318,14 @@ const useAnnotations = () => {
 
   // Handle mouse enter annotation
   const handleMouseEnterAnnotation = (id: string) => {
-    if (activeTool === "SELECT") {
+    if (activeTool === Tool.SELECT) {
       setHoveredAnnotationId(id);
     }
   };
 
   // Handle mouse leave annotation
   const handleMouseLeaveAnnotation = () => {
-    if (activeTool === "SELECT") {
+    if (activeTool === Tool.SELECT) {
       setHoveredAnnotationId(null);
     }
   };

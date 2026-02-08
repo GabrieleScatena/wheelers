@@ -1,6 +1,14 @@
-import { MousePointer2, Square, Circle, Trash2, Move } from "lucide-react";
-import type { Tool } from "../../../interfaces/annotation";
+import {
+  MousePointer2,
+  Square,
+  Circle,
+  Trash2,
+  Move,
+  type LucideProps,
+} from "lucide-react";
+import { Tool } from "../../../interfaces/annotation";
 import ToolbarButton from "../../UI/ToolbarButton/ToolbarButton";
+import type { ForwardRefExoticComponent, RefAttributes } from "react";
 
 interface ToolbarProps {
   activeTool: Tool;
@@ -13,11 +21,17 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToolChange,
   onClearSession,
 }) => {
-  const tools: { id: Tool; icon: any; label: string }[] = [
-    { id: "SELECT", icon: MousePointer2, label: "Selection" },
-    { id: "RECTANGLE", icon: Square, label: "Rectangle" },
-    { id: "CIRCLE", icon: Circle, label: "Circle" },
-    { id: "MOVE", icon: Move, label: "Move" },
+  const tools: {
+    id: Tool;
+    icon: ForwardRefExoticComponent<
+      Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>
+    >;
+    label: string;
+  }[] = [
+    { id: Tool.SELECT, icon: MousePointer2, label: Tool.SELECT },
+    { id: Tool.RECTANGLE, icon: Square, label: Tool.RECTANGLE },
+    { id: Tool.CIRCLE, icon: Circle, label: Tool.CIRCLE },
+    { id: Tool.MOVE, icon: Move, label: Tool.MOVE },
   ];
 
   return (
